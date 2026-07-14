@@ -1,0 +1,11 @@
+[project]
+name = "golden-quill"
+version = "0.1.0"
+description = "A document processing and search platform"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
