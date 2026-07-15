@@ -18,6 +18,10 @@ def add_document(title: str, content: str) -> dict:
     return document
 
 
+def list_documents() -> list[dict]:
+    return [document.copy() for document in documents]
+
+
 if __name__ == "__main__":
     document = add_document(
         title="Python Notes",
