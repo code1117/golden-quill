@@ -22,6 +22,14 @@ def list_documents() -> list[dict]:
     return [document.copy() for document in documents]
 
 
+def get_document(document_id: int) -> dict | None:
+    for document in documents:
+        if document["id"] == document_id:
+            return document.copy()
+
+    return None
+
+
 if __name__ == "__main__":
     document = add_document(
         title="Python Notes",

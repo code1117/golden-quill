@@ -1,6 +1,6 @@
 import pytest
 
-from app import add_document, documents, list_documents
+from app import add_document, documents, get_document, list_documents
 
 
 def test_add_document():
@@ -49,7 +49,7 @@ def test_list_documents():
     assert list_documents() == [first, second]
 
 
-def test_list_documents_cannot_modify_stored_documents():
+def test_list_documents_cannot_clear_internal_list():
     documents.clear()
 
     add_document("Python Notes", "Python basics.")
@@ -60,13 +60,42 @@ def test_list_documents_cannot_modify_stored_documents():
     assert len(documents) == 1
 
 
-def test_list_documents_cannot_modify_stored_document():
+def test_list_documents_cannot_modify_internal_document():
     documents.clear()
 
     add_document("Python Notes", "Python basics.")
 
     result = list_documents()
     result[0]["title"] = "Changed"
+
+    assert documents[0]["title"] == "Python Notes"
+
+
+def test_get_document_by_id():
+    documents.clear()
+
+    added = add_document("Python Notes", "Python basics.")
+
+    result = get_document(added["id"])
+
+    assert result == added
+
+
+def test_get_document_returns_none_when_missing():
+    documents.clear()
+
+    result = get_document(999)
+
+    assert result is None
+
+
+def test_get_document_cannot_modify_internal_document():
+    documents.clear()
+
+    add_document("Python Notes", "Python basics.")
+
+    result = get_document(1)
+    result["title"] = "Changed"
 
     assert documents[0]["title"] == "Python Notes"
 
