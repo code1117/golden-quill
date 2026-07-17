@@ -1,6 +1,6 @@
 import pytest
 
-from app import add_document, documents, get_document, list_documents
+from app import add_document, documents, get_document, list_documents, search_documents, delete_document
 
 
 def test_add_document():
@@ -98,4 +98,81 @@ def test_get_document_cannot_modify_internal_document():
     result["title"] = "Changed"
 
     assert documents[0]["title"] == "Python Notes"
+
+
+def test_search_documents_by_title():
+    documents.clear()
+
+    python_document = add_document("Python Notes", "Programming basics.")
+    add_document("SQL Notes", "Database basics.")
+
+    result = search_documents("python")
+
+    assert result == [python_document]
+
+
+def test_search_documents_by_content():
+    documents.clear()
+
+    python_document = add_document(
+        "Programming Notes",
+        "Python supports functions.",
+    )
+
+    result = search_documents("functions")
+
+    assert result == [python_document]
+
+
+def test_search_documents_is_case_insensitive():
+    documents.clear()
+
+    document = add_document("Python Notes", "Programming basics.")
+
+    result = search_documents("PYTHON")
+
+    assert result == [document]
+
+
+def test_search_documents_returns_empty_list_when_no_match():
+    documents.clear()
+
+    add_document("Python Notes", "Programming basics.")
+
+    result = search_documents("kubernetes")
+
+    assert result == []
+
+
+def test_delete_existing_document():
+    documents.clear()
+
+    added = add_document("Python Notes", "Python basics.")
+
+    result = delete_document(added["id"])
+
+    assert result is True
+    assert documents == []
+
+
+def test_delete_missing_document():
+    documents.clear()
+
+    result = delete_document(999)
+
+    assert result is False
+
+
+def test_document_ids_are_not_reused_after_deletion():
+    documents.clear()
+
+    first = add_document("First", "First content")
+    second = add_document("Second", "Second content")
+
+    delete_document(first["id"])
+
+    third = add_document("Third", "Third content")
+
+    assert second["id"] != third["id"]
+
 

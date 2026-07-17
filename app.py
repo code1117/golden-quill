@@ -30,6 +30,29 @@ def get_document(document_id: int) -> dict | None:
     return None
 
 
+def search_documents(keyword: str) -> list[dict]:
+    normalized_keyword = keyword.strip().lower()
+
+    if not normalized_keyword:
+        return []
+
+    return [
+        document.copy()
+        for document in documents
+        if normalized_keyword in document["title"].lower()
+        or normalized_keyword in document["content"].lower()
+    ]
+
+
+def delete_document(document_id: int) -> bool:
+    for index, document in enumerate(documents):
+        if document["id"] == document_id:
+            documents.pop(index)
+            return True
+
+    return False
+
+
 if __name__ == "__main__":
     document = add_document(
         title="Python Notes",
