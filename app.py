@@ -1,63 +1,54 @@
-documents = []
 
+class DocumentManager:
+    def __init__(self) -> None:
+        self._documents: list[dict] = []
+        self._next_document_id = 1
 
-def add_document(title: str, content: str) -> dict:
-    if not title.strip():
-        raise ValueError("Document title cannot be empty")
+    def add_document(self, title: str, content: str) -> dict:
+        if not title.strip():
+            raise ValueError("Document title cannot be empty")
 
-    if not content.strip():
-        raise ValueError("Document content cannot be empty")
+        if not content.strip():
+            raise ValueError("Document content cannot be empty")
 
-    document = {
-        "id": len(documents) + 1,
-        "title": title,
-        "content": content,
-    }
+        document = {
+            "id": self._next_document_id,
+            "title": title,
+            "content": content,
+        }
 
-    documents.append(document)
-    return document
+        self._next_document_id += 1
+        self._documents.append(document)
 
+        return document.copy()
 
-def list_documents() -> list[dict]:
-    return [document.copy() for document in documents]
+    def list_documents(self) -> list[dict]:
+        return [document.copy() for document in self._documents]
 
+    def get_document(self, document_id: int) -> dict | None:
+        for document in self._documents:
+            if document["id"] == document_id:
+                return document.copy()
 
-def get_document(document_id: int) -> dict | None:
-    for document in documents:
-        if document["id"] == document_id:
-            return document.copy()
+        return None
 
-    return None
+    def search_documents(self, keyword: str) -> list[dict]:
+        normalized_keyword = keyword.strip().lower()
 
+        if not normalized_keyword:
+            return []
 
-def search_documents(keyword: str) -> list[dict]:
-    normalized_keyword = keyword.strip().lower()
+        return [
+            document.copy()
+            for document in self._documents
+            if normalized_keyword in document["title"].lower()
+            or normalized_keyword in document["content"].lower()
+        ]
 
-    if not normalized_keyword:
-        return []
+    def delete_document(self, document_id: int) -> bool:
+        for index, document in enumerate(self._documents):
+            if document["id"] == document_id:
+                self._documents.pop(index)
+                return True
 
-    return [
-        document.copy()
-        for document in documents
-        if normalized_keyword in document["title"].lower()
-        or normalized_keyword in document["content"].lower()
-    ]
-
-
-def delete_document(document_id: int) -> bool:
-    for index, document in enumerate(documents):
-        if document["id"] == document_id:
-            documents.pop(index)
-            return True
-
-    return False
-
-
-if __name__ == "__main__":
-    document = add_document(
-        title="Python Notes",
-        content="Python supports functions and classes.",
-    )
-
-    print(document)
-    print(documents)
+        return False
