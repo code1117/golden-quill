@@ -1,4 +1,6 @@
 
+# DocumentManager and business logic
+
 class DocumentManager:
     def __init__(self) -> None:
         self._documents: list[dict] = []

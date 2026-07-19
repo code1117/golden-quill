@@ -3,9 +3,13 @@ name = "golden-quill"
 version = "0.1.0"
 description = "A document processing and search platform"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "fastapi>=0.139.2",
+    "uvicorn[standard]>=0.51.0",
+]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.28.1",
     "pytest>=9.1.1",
 ]

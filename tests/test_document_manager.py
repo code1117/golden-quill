@@ -1,6 +1,10 @@
+
+# DocumentManager class / business-logic tests
+
 import pytest
 
-from app import DocumentManager
+from document_manager import DocumentManager
+
 
 
 @pytest.fixture
