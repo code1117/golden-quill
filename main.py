@@ -3,11 +3,11 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from document_manager import DocumentManager
+from database_document_manager import DatabaseDocumentManager
 
 
 app = FastAPI()
-manager = DocumentManager()
+manager = DatabaseDocumentManager()
 
 
 class DocumentCreate(BaseModel):
