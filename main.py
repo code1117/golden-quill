@@ -5,6 +5,14 @@ from pydantic import BaseModel
 
 from database_document_manager import DatabaseDocumentManager
 
+from rq import Retry
+from rq.exceptions import DuplicateJobError, NoSuchJobError
+from rq.job import Job
+
+from background_jobs import process_document
+from queue_config import document_queue, redis_connection
+
+
 
 app = FastAPI()
 manager = DatabaseDocumentManager()
@@ -80,5 +88,59 @@ def delete_document(document_id: int) -> None:
             status_code=404,
             detail="Document not found",
         )
+
+
+@app.post("/documents/{document_id}/process", status_code=202)
+def queue_document_processing(document_id: int) -> dict:
+    """Add a document-processing job to the queue."""
+
+    if manager.get_document(document_id) is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found",
+        )
+
+    job_id = f"process-document-{document_id}"
+
+    try:
+        job = document_queue.enqueue(
+            process_document,
+            document_id,
+            job_id=job_id,
+            unique=True,
+            retry=Retry(max=2, interval=[1, 3]),
+        )
+    except DuplicateJobError:
+        job = Job.fetch(
+            job_id,
+            connection=redis_connection,
+        )
+
+    return {
+        "job_id": job.id,
+        "status": job.get_status(refresh=True).value,
+    }
+
+
+@app.get("/jobs/{job_id}")
+def get_job(job_id: str) -> dict:
+    """Return a background job's status and result."""
+
+    try:
+        job = Job.fetch(
+            job_id,
+            connection=redis_connection,
+        )
+    except NoSuchJobError:
+        raise HTTPException(
+            status_code=404,
+            detail="Job not found",
+        )
+
+    return {
+        "job_id": job.id,
+        "status": job.get_status(refresh=True).value,
+        "result": job.result,
+    }
 
 
